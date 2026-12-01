@@ -213,7 +213,7 @@ class Orcamento(models.Model):
     # Salva a data/hora atual apenas na criação do registro
     # data_criacao = models.DateTimeField(auto_now_add=True, null=True, blank=False, time)
     # preenche o campo com a data atual por padrão, mas manter a possibilidade de o usuário alterar essa data no sistema
-    data_criacao = models.DateField(default=timezone.now)
+    data_criacao = models.DateField(default=timezone.localdate)
     status = models.ForeignKey(StatusOrcamento, on_delete=models.PROTECT, null=True, blank=True)
     # Relações N:M apontando para as tabelas intermediárias
     pecas = models.ManyToManyField(Peca, through='OrcamentoPeca')
