@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ acao }} mecânico | Oficina Mecânica{% endblock %}
+
+{% block content %}
+<section class="w-full flex flex-col gap-6">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-[28px] font-bold text-[#142557]">{{ acao }} mecânico</h1>
+    <p class="text-[13px] text-[#69758c]">Informe os dados do profissional da oficina.</p>
+  </header>
+  <form class="w-full max-w-4xl flex flex-col gap-5" method="post"
+    action="{% if form.instance.pk %}{% url 'editar_mecanico' form.instance.pk %}{% else %}{% url 'cadastrar_mecanico' %}{% endif %}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="flex flex-col gap-5 p-6 bg-white rounded-xl">
+      <h2 class="text-lg font-semibold text-[#18243D]">Dados do mecânico</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for field in form %}
+        <div class="flex flex-col gap-2">
+          <label class="text-[16px] font-medium text-[#18243D]" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<p class="text-sm text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-sm text-[#69758c]">* Campos obrigatórios</span>
+      <div class="flex gap-2.5">
+        <a class="bg-white border rounded-lg border-[#E3E8F0] text-[#18243D] text-sm font-semibold px-4 h-10 flex items-center"
+          href="{% url 'mecanicos' %}">Cancelar</a>
+        <button class="bg-[#2457D6] rounded-lg text-white text-sm font-semibold px-4 h-10" type="submit">{{ acao }}
+          mecânico</button>
+      </div>
+    </div>
+  </form>
+  <!-- {% if messages %}<div class="flex flex-col gap-2">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>
+  {% endif %} -->
+  <!-- {% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+    <li{% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+      {% endfor %}
+  </ul>
+  {% endif %} -->
+</section>
+{% endblock %}
