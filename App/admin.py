@@ -2,29 +2,27 @@ from django.contrib import admin
 
 # Register your models here.
 
-from .models import Cliente, Mecanico, Marca, Veiculo, StatusPeca, Peca, TipoVeiculo, Orcamento, StatusOrcamento, OrcamentoPeca
-@admin.register(Cliente)
+from .models import Marca, Veiculo, Orcamento, StatusOrcamento, OrcamentoPeca
+from . import models
+@admin.register(models.Cliente)
 class ClienteAdmin(admin.ModelAdmin):
     list_display = ('nome', 'email','cpf','telefone')
 
-@admin.register(Mecanico)
+@admin.register(models.Mecanico)
 class MecanicoAdmin(admin.ModelAdmin):
     list_display = ('nome', 'cpf', 'telefone')
 
-@admin.register(Marca)
+@admin.register(models.Marca)
 class MarcaAdmin(admin.ModelAdmin):
     list_display = ('nome',)
 
-@admin.register(TipoVeiculo)
-class TiposVeiculos(admin.ModelAdmin):
-    list_display = ('nome',)
-@admin.register(Veiculo)
+@admin.register(models.Veiculo)
 class VeiculoAdmin(admin.ModelAdmin):
-    list_display = ('placa','marca','modelo', 'proprietario','tipo_veiculo', 'ano_fabricacao', 'ano_modelo', 'cor')
+    list_display = ('placa','marca','modelo', 'proprietario','quilometragem','tipo_veiculo','status', 'ano_fabricacao', 'ano_modelo', 'cor')
 
-@admin.register(StatusPeca)
-class StatusPecaAdmin(admin.ModelAdmin):
-    list_display = ('descricao',)
+@admin.register(models.Peca)
+class PecaAdmin(admin.ModelAdmin):
+    list_display = ('nome','custo','estoque', 'valor_venda','estoque_minimo','estoque_maximo','unidade_medida')
 
 # @admin.register(Peca)
 # class PecaAdmin(admin.ModelAdmin):
@@ -35,12 +33,12 @@ class StatusPecaAdmin(admin.ModelAdmin):
 class OrcamentoPecasInline(admin.TabularInline):
     model = OrcamentoPeca
     extra = 1  # Quantas linhas vazias aparecem por defeito para preencher
-@admin.register(Orcamento)
+@admin.register(models.Orcamento)
 class OrcamentoAdmin(admin.ModelAdmin):
     # Quando abrir um orçamento no Admin, vera grelha para adicionar peças!
     inlines = [OrcamentoPecasInline]
 # Registar a Peça e o Serviço normalmente
 
-@admin.register(StatusOrcamento)
+@admin.register(models.StatusOrcamento)
 class StatusOrcamentoAdmin(admin.ModelAdmin):
     list_display = ('descricao',)

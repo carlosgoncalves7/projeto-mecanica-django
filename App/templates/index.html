@@ -9,14 +9,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
 
-    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}" />
-    <link rel="stylesheet" type="text/css" href="{% static 'css/navegacao.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link href="{% static 'css/output.css' %}" rel="stylesheet">
+    {% comment %} <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" type="text/css" href="{% static 'css/navegacao.css' %}" /> {% endcomment %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/index.css' %}">
 
     <script type="text/javascript" src="scripts.js"></script>
-    <title>{{ titulo }}</title>
+    <title>{% block title %}Oficina Mecânica {% endblock %}</title>
   </head>
-  <body>
+  <body class="font-inter">
     <header class="header-welcome">
       <div class="logo-empresa">
         <div class="wrench">

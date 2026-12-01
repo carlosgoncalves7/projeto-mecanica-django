@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+  Orçamentos - Oficina Mecânica
+{% endblock %}
+{% block content %}
+<section class="w-full flex flex-col gap-3">
+  <div class="flex flex-row justify-between items-center w-full">
+    <div class="flex flex-col gap-1.5 text-left">
+      <h1 class="text-[28px] font-bold text-[#142557]">Orçamentos</h1>
+      <p class="text-[13px] font-normal text-[#69758c]">Da proposta à aprovação: acompanhe os valores e o andamento de cada serviço.</p>
+    </div>
+    {% if perms.app.add_orcamento %}
+      <a class="bg-[#1550e0] border border-[#1550e0] hover:bg-[#0740d1] flex items-center gap-2 text-[14px] font-semibold h-11 px-4 rounded-lg transition-all" href="{% url 'cadastrar_orcamento' %}">
+      <img src="{% static 'assets/plus.svg' %}" alt="icone cadastrar" />
+      <span class="text-white">Cadastrar Orçamento</span>
+    </a>
+    {% endif %}
+    {% comment %} <a class="bg-[#1550e0] border border-[#1550e0] hover:bg-[#0740d1] flex items-center gap-2 text-[14px] font-semibold h-11 px-4 rounded-lg transition-all" href="{% url 'cadastrar_orcamento' %}">
+      <img src="{% static 'assets/plus.svg' %}" alt="icone cadastrar" />
+      <span class="text-white">Cadastrar Orçamento</span>
+    </a> {% endcomment %}
+  </div>
+</section>
+<section class="bg-white border border-[#E3E8F0] rounded-lg w-full">
+  <div class="flex flex-col items-start gap-3 self-stretch p-5">
+      <span class="text-[#1550E0] font-semibold text-[16px]">Todos os orçamentos</span>
+      <div class="flex gap-3 w-full">
+        <div class="flex flex-1 items-center px-4 h-11 gap-2 border-2 border-[#E3E8F0] rounded-lg transition cursor-pointer hover:border-slate-300 ">
+          <img src="{% static 'assets/search.svg' %}" alt="">
+          <input id="filtro-nome" class="flex-1 cursor-pointer outline-none text-slate-800 uppercase placeholder:normal-case " placeholder="Buscar por cliente" type="text" name="placa" />
+        </div>
+      </div>
+    </div>
+  <div class="max-h-[calc(100vh-320px)] overflow-y-auto scrollbar-thin [scrollbar-color:#1550E0_#F8FAFD]">
+  <table class="tabela border-collapse text-left border-spacing-4 text-[16px] w-full">
+    <thead class="sticky top-0 h-11 bg-[#F8FAFD] border border-[#E3E8F0] font-semibold">
+      <tr class="h-15.5">
+        <td class="px-4">Cliente</td>
+        <td class="px-4">Veiculo</td>
+        <td class="px-4">Emissão</td>
+        <td class="px-4">Status</td>
+        <td class="px-4">Ações</td>
+      </tr>
+    </thead>
+    <tbody id="lista-orcamentos">
+      {% for orc in dados.orcamentos %}
+        <tr class="h-15.5 text-[#18243D] font-normal even:bg-[#F8FAFD] even:border even:border-[#E3E8F0]">
+          <td class="px-4">{{ orc.veiculo.proprietario }}</td>
+          <td class="px-4">
+            {% comment %} <p>{{ orc.veiculo.modelo }}</p> {% endcomment %}
+            <p class="text-[#1550E0] font-semibold">{{ orc.veiculo.placa }}</p>
+          </td>
+          <td class="px-4">{{ orc.data_criacao|date:"d/m/Y" }}</td>
+          <td class="px-4">{{ orc.status }}</td>
+          <td class="px-4">
+            <div class="flex items-center gap-3">
+              <a class="flex justify-center items-center p-2 rounded-[1000px] transition-all hover:bg-[#E3E8F0]" href="{% url 'editar_orcamento' orc.id %}"><img src="{% static 'assets/pencil.svg' %}" alt="icone alterar" /></a>
+              {% if user.is_superuser %}
+              <a class="flex justify-center items-center p-2 rounded-[1000px] transition-all hover:bg-[#E3E8F0]" 
+              href="{% url 'orcamento_excluir' orc.id %}">
+              <img src="{% static 'assets/trash.svg' %}" alt="icone apagar" /></a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="px-5 h-12 flex items-center text-[16px] text-[#69758C]">
+    <span>Mostrando {{ dados.orcamentos|length}} registros</span>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script type="module" src="{% static 'js/api/orcamento.js' %}"></script>
+{% endblock %}

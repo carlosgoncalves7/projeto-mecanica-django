@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+Veiculos - Oficina Mecânica
+{% endblock %}
+{% block content %}
+<section class="w-full flex flex-col gap-3">
+  <div class="flex flex-row justify-between items-center w-full">
+    <div class="flex flex-col gap-1.5 text-left">
+      <h1 class="text-[28px] font-bold text-[#142557]">Veículos</h1>
+      <p class="text-[13px] font-normal text-[#69758c]">Todos os veículos da oficina, com seus proprietários.</p>
+    </div>
+    <a class="bg-[#1550e0] border border-[#1550e0] hover:bg-[#0740d1] flex items-center gap-2 text-[14px] font-semibold h-11 px-4 rounded-lg transition-all"
+      href="{% url 'cadastrar_veiculo' %}">
+      <img src="{% static 'assets/plus.svg' %}" alt="icone cadastrar" />
+      <span class="text-white">Cadastrar veiculo</span>
+    </a>
+  </div>
+</section>
+
+<section class="bg-white border border-[#E3E8F0] rounded-lg w-full">
+  <div class="flex flex-col items-start gap-3 self-stretch p-5">
+    <span class="text-[#1550E0] font-semibold text-[16px]">Todos os veículos</span>
+    <div class="flex gap-3 w-full">
+      <div
+        class="flex flex-1 items-center px-4 h-11 gap-2 border-2 border-[#E3E8F0] rounded-lg transition cursor-pointer hover:border-slate-300">
+        <img src="{% static 'assets/search.svg' %}" alt="" />
+        <input id="filtro-placa"
+          class="flex-1 cursor-pointer outline-none text-slate-800 uppercase placeholder:normal-case"
+          placeholder="Buscar por placa" type="text" name="placa" />
+      </div>
+      <select id="filtro-marca"
+        class="w-44 h-11 px-4 text-[#18243D] font-normal bg-white rounded-lg border-2 border-[#E3E8F0] transition appearance-none cursor-pointer outline-none hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 bg-no-repeat bg-position-[right_0.5rem_center] bg-size-[1rem_1rem]"
+        style="background-image: url('{% static 'assets/chevron-down.svg' %}')">
+        <option name="marca" value="" class="text-[#18243D]" selected>Todas as marcas</option>
+        {% for marca in dados.marcas %}
+        <option value="{{ marca.nome }}">{{ marca.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div
+    class="max-h-[calc(100vh-320px)] overflow-y-auto overflow-x-hidden scrollbar-thin [scrollbar-color:#1550E0_#F8FAFD]">
+    <table class="sticky border-collapse text-left border-spacing-4 text-[16px] w-full">
+      <thead class="sticky top-0 h-11 bg-[#F8FAFD] border border-[#E3E8F0] font-semibold">
+        <tr class="h-15.5">
+          <td class="px-4">Placa</td>
+          <td class="px-4">Marca / Modelo</td>
+          <td class="px-4">Cliente</td>
+          <td class="px-4">Quilometragem</td>
+          <td class="px-4">Status</td>
+          <td class="action px-4">Ações</td>
+        </tr>
+      </thead>
+      <tbody id="lista-veiculos">
+        {% if not dados.veiculos %}
+        <tr>
+          <td>Nenhum dado encontrado</td>
+        </tr>
+        {% endif %}
+        {% for veiculo in dados.veiculos %}
+        <tr class="h-15.5 text-[#18243D] font-normal even:bg-[#F8FAFD] even:border even:border-[#E3E8F0]">
+          <td class="px-4">{{ veiculo.placa }}</td>
+          <td class="px-4">{{ veiculo.marca }} {{ veiculo.modelo }}</td>
+          <td class="px-4 text-[#1550E0] font-semibold">{{ veiculo.proprietario }}</td>
+          <td class="px-4">{{ veiculo.quilometragem }} km</td>
+          <td class="px-4">
+            {% if veiculo.status %}
+            <span class="text-[#18794E] bg-[#EAF6EF] px-2.25 py-1 rounded-md">Ativo</span>
+            {% else %}
+            <span class="text-[#B64242] bg-[#FDEDED] px-2.25 py-1 rounded-md">Inativo</span>
+            {% endif %}
+          </td>
+          <td class="px-4">
+            <div class="flex items-center gap-3">
+              <a class="flex justify-center items-center p-2 rounded-[1000px] transition-all hover:bg-[#E3E8F0]"
+                href="{% url 'editar_veiculo' veiculo.id %}">
+                <img src="{% static 'assets/pencil.svg' %}" alt="icone alterar" />
+              </a>
+              {% if user.is_superuser %}
+              <a class="flex justify-center items-center p-2 rounded-[1000px] transition-all hover:bg-[#E3E8F0]"
+                href="{% url 'veiculo_excluir' veiculo.id %}">
+                <img src="{% static 'assets/trash.svg' %}" alt="icone apagar" /></a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="paginacao px-5 h-16 flex items-center text-[16px] text-[#69758C]">
+    <span id="registros-veiculo">Mostrando registros {{dados.veiculos|length}}</span>
+    {% comment %} {{ dados.veiculos|length }} {% endcomment %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{% static 'js/api/veiculo.js' %}"></script>
+{% endblock %}
