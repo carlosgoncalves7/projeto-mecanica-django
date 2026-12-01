@@ -1,0 +1,67 @@
+{% load static %}
+{% comment %}Aside Lalteral - barra de navegação{% endcomment %}
+<aside class="bg-white w-60 h-screen border-2 border-[#E3E8F0] flex flex-col items-start px-4.5 pt-7.5 sticky top-0 left-0 gap-8">
+  {% comment %}Logo da Empresa{% endcomment %}
+  <div class="flex flex-row items-center gap-2.5 pl-2.5">
+    <div class="wrench w-8.5 h-8.5">
+      <img src="{% static 'assets/wrench.svg' %}" alt="logo-wrench" />
+    </div>
+    <div class="flex flex-col leading-[145%] text-left">
+      <p class="text-[20px] font-bold text-[#142557]">Oficina</p>
+      <span class="text-[12px] font-medium text-[#69758C]">Gestão Inteligente</span>
+    </div>
+  </div>
+  {% comment %}Oficina Oficial - Unidade{% endcomment %}
+  <div class="bg-[#F8FAFD] flex items-center gap-2.5 p-3 rounded-lg">
+    <img src="{% static 'assets/build-2.svg' %}" alt="icon oficina atual" />
+    <div class="flex flex-col">
+      <span class="text-[14px] font-semibold text-[#18243D]">Auto Center Silva</span>
+      <span class="text-xs font-normal text-[#69758C]">Unidade principal</span>
+    </div>
+    <img src="{% static 'assets/chevrons-up-down.svg' %}" alt=" icon chevrons" />
+  </div>
+  {% comment %}Navegação{% endcomment %}
+  <nav class="flex flex-col gap-2 w-full">
+    <label class="text-[12px] font-semibold uppercase text-[#69758C]">Principal</label>
+    {% comment %}Link de Navegação{% endcomment %}
+    {% comment %} {'text':'Visão Geral','url':'dashboard','icone':'layout-dashboard.svg',}, {% endcomment %}
+    {% comment %} {%if user.is_superuser %}
+      <a href="{% url 'dashboard' %}" class="bg-white flex flex-row items-center px-3.5 w-full h-12 rounded-lg gap-3 text-[16px] font-medium leading-[146%] text-[#69758C] hover:bg-[#EEF6FF] hover:text-[#1550E0] hover:font-semibold transition-all">
+          <img src="{% static 'assets/layout-dashboard.svg' %}" alt="" />
+          <span>Visão Geral</span>
+        </a>
+    {% endif %} {% endcomment %}
+    {% for link in nav %}
+      {% with icon_path='assets/'|add:link.icone %}
+        <a href="{% url link.url %}" class="bg-white flex flex-row items-center px-3.5 w-full h-12 rounded-lg gap-3 text-[16px] font-medium leading-[146%] text-[#69758C] hover:bg-[#EEF6FF] hover:text-[#1550E0] hover:font-semibold transition-all">
+          <img src="{% static icon_path %}" alt="" />
+          <span>{{ link.text }}</span>
+        </a>
+      {% endwith %}
+    {% endfor %}
+  </nav>
+  <div class="w-full flex flex-col gap-5 relative bottom-[-40px]">
+    <div class="bg-[#EEF6FF] flex flex-col gap-2 p-3.5 rounded-xl  text-left">
+      <span class="text-[12px] font-semibold text-[#142557] leading-[145%]">Precisa de uma mão?</span>
+      <span class="text-[12px] font-medium text-[#69758C] leading-[145%]">Conte com nossa central de ajuda.</span>
+      <span class="text-[12px] font-semibold text-[#1550E0] leading-[145%]">Acessar suporte →</span>
+    </div>
+    <div class="flex items-center gap-2.5 ">
+      <div class="w-[40px] h-[40px] rounded-[1000px] flex justify-center items-center bg-[#D9EAFF]"></div>
+      <div class="conta flex flex-col items-start flex-1 gap-0.5">
+        {% if user.is_authenticated %}
+          <span class="text-[16px] text-[#142557] font-semibold">{{ user.username }}</span>
+          <span class="text-[12px] text-[#69758C] font-normal">{{ user.groups.first.name }}</span>
+        {% endif %}
+      </div>
+      <div class="logout">
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+        <button type="submit" class="text-red-400 hover:text-red-300 font-medium">
+            Sair
+        </button>
+      </form>
+      </div>
+    </div>
+  </div>
+</aside>
