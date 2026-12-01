@@ -5,6 +5,9 @@ from django.db.models import F
 from django.views.decorators.http import require_GET
 from django.forms.models import model_to_dict
 from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.views import LoginView
+from django.views.generic import ListView
 # from django.contrib.auth.decorators import login_required
 from . import models
 from . import forms
@@ -26,7 +29,7 @@ tables = {
 }
 
 nav = [
-        {'text':'Visão Geral','url':'dashboard','icone':'layout-dashboard.svg',},
+        # {'text':'Visão Geral','url':'dashboard','icone':'layout-dashboard.svg',},
         {'text':'Clientes','url':'clientes','icone':'users.svg',},
         {'text':'Mecanicos','url':'mecanicos','icone':'user-round-cog.svg'},
         {'text':'Veiculos','url':'veiculos','icone':'car-front.svg',},
@@ -34,181 +37,70 @@ nav = [
         {'text':'Orçamentos','url':'orcamentos','icone':'file-text.svg',},
     ]
 
+# Cadastre aqui cada tabela que pode ser excluída
+tabelas = {
+    'veiculo':   {'model': models.Veiculo,   'nome': 'Veículo',   'url': 'veiculos'},
+    'cliente':   {'model': models.Cliente,   'nome': 'Cliente',   'url': 'clientes'},
+    'peca':      {'model': models.Peca,      'nome': 'Peça',      'url': 'pecas'},
+    'orcamento': {'model': models.Orcamento, 'nome': 'Orçamento', 'url': 'orcamentos'},
+}
 
-def ExcluirRegistro(request, tabela, pk):
-    registro = tables.get(tabela)
-    
-    tabelas = {'Veiculo': models.Veiculo}
-    modelo = tabelas['Veiculo']
-    registro = modelo.objects.get(id=pk)
-    # model = registro['model'].objects.get(id=pk)
-    if registro is None:
-        return redirect('error')
-
-    if request.method == 'POST':
-        modelo.delete()
-        return redirect(registro['url'])
-    
-    context = {
-        'titulo':'teste','tabela':'teste',
-        'descricao':'Confira os dados do registro antes de confirmar a exclusão.',
-        "registro": modelo
-    }
-    
-    return render(request, "excluir.html", context)
-
-def Erro(request):
-    context = {
-        'titulo': 'Pagina de Error 404'
-    }
-    return render(request, "error.html",context)
-
-class IndexView(View):
-    
-    def get(self, request):
-        context = {
-            'titulo': 'Bem-Vindo',
-        }
-        return render(request, "index.html", context)
-
-
-class Dash(View):
-    def get(self, request, *args, **kwargs):
-        context = {
-            'titulo': 'Dashboard',
-            'nav': nav
-        }
-        return render(request,"pages/dashboard.html", context)
-    
-# CRUD DE CLIENTES
-class ClienteView(View):
-
-    def get(self, request, *args, **kwargs):
-        clientes = models.Cliente.objects.all()
-        context = {
-            'titulo':'Clientes',
-            'dados': {
-                'clientes':clientes,
-            },
-            'nav': nav
-        }
-        return render(request, "cliente/lista.html", context)
-
-class ClienteCreateView(View):
-    form_class = forms.ClienteModelForm
-    template_name = "cliente/form.html"
-
-    def render_form(self, request, form):
-        context = {'titulo': 'Clientes','acao': 'Cadastrar','form': form,'nav': nav}
-        return render(request, self.template_name, context)
-
-    def get(self, request, *args, **kwargs):
-        form = self.form_class()
-        return self.render_form(request, form)
-
-    def post(self, request, *args, **kwargs):
-        form = self.form_class(request.POST)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Cliente cadastrado com sucesso!')
-            return redirect("clientes")
-
-        messages.error(request, 'Erro ao cadastrar cliente')
-        return self.render_form(request, form)
-
-class ClienteUpdateView(View):
-    form_class = forms.ClienteModelForm
-    template_name = "cliente/form.html"
-
-    def render_form(self, request, form):
-        context = {'titulo': 'Clientes','acao': 'Editar','nav': nav,'form': form}
-        return render(request, self.template_name, context)
-
-    def get(self, request,pk, *args, **kwargs):
-        cliente = models.Cliente.objects.get(id=pk)
-        form = self.form_class(instance=cliente)
-        return self.render_form(request, form)
-
-    def post(self, request, pk, *args, **kwargs):
-        cliente = models.models.Cliente.objects.get(id=pk)
-        form = self.form_class(request.POST, instance=cliente)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Cliente atualizado com sucesso!')
-            return redirect("clientes")
-
-        messages.error(request, 'Erro ao editar cliente')
-        return self.render_form(request, form)
-
-
-# CRUD DE MECANICOS
-class MecanicosView(View):
-    
-    def get(request, *args, **kwargs):
-        mecanicos = models.Mecanico.objects.all()
+@require_GET # Garante que a view só aceite o método HTTP GET
+def filtros_Mecanico(request):
+    dados = models.Mecanico.objects.all().filter()
+    nome = request.GET.get('nome','').strip() # strip() evita espaços vazios
+    if nome:
+        dados = dados.filter(nome__icontains=nome)
         
-        context = {
-            'titulo': 'Mecanicos',
-            'dados': {
-                'mecanicos': mecanicos,
-            },
-            'tabela': models.Mecanico,
-            'nav': nav
-        }
-        return render(request, "mecanico/lista.html", context)
+    dados = dados.values(
+        'id','nome','cpf','telefone')
+    
+    return JsonResponse({'status': 'sucesso', 'resultado': list(dados)})
 
-class MecanicosCreateView(View):
-    form_class = forms.MecanicoModelForm
-    template_name = "mecanico/form.html"
+@require_GET # Garante que a view só aceite o método HTTP GET
+def filtros_Orcamento(request):
+    dados = models.Orcamento.objects.all()
+    nome = request.GET.get('nome','').strip() # strip() evita espaços vazios
     
-    def render_form(self,request, form):
-        context = {'titulo': 'Mecanicos','acao': 'Cadastrar','form': form,'nav': nav}
-        return render(request, self.template_name, context)
-    
-    def get(self, request, *args, **kwargs):
-        form = self.form_class()
-        return self.render_form(request, form)
-    
-    def post(self, request, *args, **kwargs):
-        form = self.form_class(request.POST)
+    if nome:
+        dados = dados.filter(veiculo__proprietario__nome__icontains=nome)
         
-        if form.is_valid():
-            form.save()
-            
-            messages.success(request, 'Veiculo cadastrado com sucesso!')
-            redirect("Mecanicos")
-            
-        messages.error(request,"Erro ao cadastrar Mecanico")
-        return self.render_form(request, form)
+    dados = dados.values(
+        'id', 'data_criacao',
+        cliente=F('veiculo__proprietario__nome'),
+        modelo=F('veiculo__modelo'),
+        placa=F('veiculo__placa'),
+        status_descricao=F('status__descricao'))
     
-class MecanicoUpdateView(View):
-    form_class = forms.MecanicoModelForm
-    template_name = "mecanico/form.html"
-    
-    def render_form(self, request, form):
-        context = {'titulo': 'Mecanicos','acao': 'Editar','form': form,'nav': nav}
-        return render(request, self.template_name, context)
-    
-    def get(self, request, pk, *args, **kwargs):
-        mecanico = models.Mecanico.objects.get(id=pk)
-        form = self.form_class(instance=mecanico)
-        return self.render_form(request, form)
-    
-    def post(self, request, pk, *args, **kwargs):
-        mecanico = models.Mecanico.objects.get(id=pk)
-        form = self.form_class(request.POST,instance=mecanico)
+    return JsonResponse({'status': 'sucesso', 'resultado': list(dados)})
+
+
+
+@require_GET # Garante que a view só aceite o método HTTP GET
+def filtros_Peca(request):
+    dados = models.Peca.objects.all().filter()
+    nome = request.GET.get('nome','').strip() # strip() evita espaços vazios
+    if nome:
+        dados = dados.filter(nome__contains=nome)
         
-        if form.is_valid():
-            form.save()
-            
-            messages.success(request, "Mecanico editado com sucesso")
-            return redirect('mecanicos')
-            
-        messages.error(request,f"Erro ao editar mecanico: {mecanico.nome}")
-        return self.render_form(request, form)
+    dados = dados.values(
+        'id', 'nome', 'custo', 'valor_venda', 'estoque',
+        'estoque_minimo', 'unidade_medida')
     
+    return JsonResponse({'status': 'sucesso', 'resultado': list(dados)})
+
+@require_GET # Garante que a view só aceite o método HTTP GET
+def filtros_cliente(request):
+    dados = models.Cliente.objects.all().filter()
+    nome = request.GET.get('nome','').strip() # strip() evita espaços vazios
+    # ativo = request.GET
+    if nome:
+        dados = dados.filter(nome__contains=nome)
+        
+    dados = dados.values(
+        'id','nome','email','cpf','tipo','telefone','status')
+    
+    return JsonResponse({'status': 'sucesso', 'resultado': list(dados)})
 
 @require_GET # Garante que a view só aceite o método HTTP GET
 def filtros_veiculo(request):
@@ -233,8 +125,186 @@ def filtros_veiculo(request):
     
     return JsonResponse({'status': 'sucesso', 'resultado': list(dados)})
 
+# def ExcluirRegistroCliente(request, pk):
+#     registro = tables.get(models.Cliente)
+    
+#     tabelas = {'Veiculo': models.Veiculo}
+#     modelo = tabelas['Veiculo']
+#     registro = modelo.objects.get(id=pk)
+#     # model = registro['model'].objects.get(id=pk)
+#     if registro is None:
+#         return redirect('error')
+
+#     if request.method == 'POST':
+#         modelo.delete()
+#         return redirect(registro['url'])
+    
+#     context = {
+#         'titulo':'teste','tabela':'teste',
+#         'descricao':'Confira os dados do registro antes de confirmar a exclusão.',
+#         "registro": modelo
+#     }
+    
+#     return render(request, "excluir.html", context)
+
+def Erro(request):
+    context = {
+        'titulo': 'Pagina de Error 404'
+    }
+    return render(request, "error.html",context)
+
+class IndexView(View):
+    def get(self, request):
+        return redirect('login')
+
+class Dash(LoginRequiredMixin, PermissionRequiredMixin, View):
+    permission_required = "superuser"
+    def get(self, request, *args, **kwargs):
+        context = {
+            'titulo': 'Dashboard',
+            'nav': nav
+        }
+        return render(request,"pages/dashboard.html", context)
+    
+# CRUD DE CLIENTES
+class ClienteView(LoginRequiredMixin, ListView):
+    template_name = "pages/clientes.html"
+    
+    def renderPage(self, request, dados):
+        context = {
+            'titulo':'Clientes',
+            'dados': {
+                'clientes': dados,
+            },
+            'nav': nav
+        }
+        return render(request, self.template_name, context)
+        
+    def get(self, request, *args, **kwargs):
+        clientes = models.Cliente.objects.all()
+        
+        return self.renderPage(request, clientes)
+        # return render(request, "cliente/lista.html", context)
+
+class ClienteCreateView(LoginRequiredMixin, View):
+    form_class = forms.ClienteModelForm
+    template_name = "cliente/form.html"
+
+    def render_form(self, request, form):
+        context = {'titulo': 'Clientes','acao': 'Cadastrar','form': form,'nav': nav}
+        return render(request, self.template_name, context)
+
+    def get(self, request, *args, **kwargs):
+        form = self.form_class()
+        return self.render_form(request, form)
+
+    def post(self, request, *args, **kwargs):
+        form = self.form_class(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Cliente cadastrado com sucesso!')
+            return redirect("clientes")
+
+        messages.error(request, 'Erro ao cadastrar cliente')
+        return self.render_form(request, form)
+
+class ClienteUpdateView(LoginRequiredMixin, View):
+    form_class = forms.ClienteModelForm
+    template_name = "cliente/form.html"
+
+    def render_form(self, request, form):
+        context = {'titulo': 'Clientes','acao': 'Atualizar','nav': nav,'form': form}
+        return render(request, self.template_name, context)
+
+    def get(self, request,pk, *args, **kwargs):
+        cliente = models.Cliente.objects.get(id=pk)
+        form = self.form_class(instance=cliente)
+        return self.render_form(request, form)
+
+    def post(self, request, pk, *args, **kwargs):
+        cliente = models.Cliente.objects.get(id=pk)
+        form = self.form_class(request.POST, instance=cliente)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Cliente atualizado com sucesso!')
+            return redirect("clientes")
+
+        messages.error(request, 'Erro ao editar cliente')
+        return self.render_form(request, form)
+
+
+# CRUD DE MECANICOS
+class MecanicosView(LoginRequiredMixin, ListView):
+    
+    def get(self,request, *args, **kwargs):
+        mecanicos = models.Mecanico.objects.all()
+        
+        context = {
+            'titulo': 'Mecanicos',
+            'dados': {
+                'mecanicos': mecanicos,
+            },
+            'tabela': models.Mecanico,
+            'nav': nav
+        }
+        return render(request, "pages/mecanicos.html", context)
+
+class MecanicosCreateView(LoginRequiredMixin,PermissionRequiredMixin, View):
+    form_class = forms.MecanicoModelForm
+    template_name = "mecanico/form.html"
+    permission_required = "app.add_mecanico"
+    
+    def render_form(self,request, form):
+        context = {'titulo': 'Mecanicos','acao': 'Cadastrar','form': form,'nav': nav}
+        return render(request, self.template_name, context)
+    
+    def get(self, request, *args, **kwargs):
+        form = self.form_class()
+        return self.render_form(request, form)
+    
+    def post(self, request, *args, **kwargs):
+        form = self.form_class(request.POST)
+        
+        if form.is_valid():
+            form.save()
+            
+            messages.success(request, 'mecanico cadastrado com sucesso!')
+            return redirect("mecanicos")
+            
+        messages.error(request,"Erro ao cadastrar Mecanico")
+        return self.render_form(request, form)
+    
+class MecanicoUpdateView(LoginRequiredMixin, View):
+    form_class = forms.MecanicoModelForm
+    template_name = "mecanico/form.html"
+    
+    def render_form(self, request, form):
+        context = {'titulo': 'Mecanicos','acao': 'Atualizar','form': form,'nav': nav}
+        return render(request, self.template_name, context)
+    
+    def get(self, request, pk, *args, **kwargs):
+        mecanico = models.Mecanico.objects.get(id=pk)
+        form = self.form_class(instance=mecanico)
+        return self.render_form(request, form)
+    
+    def post(self, request, pk, *args, **kwargs):
+        mecanico = models.Mecanico.objects.get(id=pk)
+        form = self.form_class(request.POST,instance=mecanico)
+        
+        if form.is_valid():
+            form.save()
+            
+            messages.success(request, "Mecanico editado com sucesso")
+            return redirect('mecanicos')
+            
+        messages.error(request,f"Erro ao editar mecanico: {mecanico.nome}")
+        return self.render_form(request, form)
+    
+
 # CRUD DE VEICULOS
-class VeiculoView(View):
+class VeiculoView(LoginRequiredMixin, View):
     
     def get(self, request, *args, **kwargs):
         # all() : retorna uma instancia do banco de dados
@@ -248,9 +318,9 @@ class VeiculoView(View):
             },
             'nav': nav,
         }
-        return render(request, "veiculo/lista.html", context)
+        return render(request, "pages/veiculos.html", context)
 
-class VeiculoCreateView(View):
+class VeiculoCreateView(LoginRequiredMixin, View):
     form_class = forms.VeiculoModelForm
     template_name = "veiculo/form.html"
 
@@ -273,7 +343,7 @@ class VeiculoCreateView(View):
         messages.error(request, 'Erro ao cadastrar veiculo')
         return self.render_form(request, form)   
 
-class VeiculoUpdateView(View):
+class VeiculoUpdateView(LoginRequiredMixin, View):
     form_class = forms.VeiculoModelForm
     template_name = "veiculo/form.html"
 
@@ -288,7 +358,8 @@ class VeiculoUpdateView(View):
         return self.render_form(request, form)
 
     def post(self, request, pk, *args, **kwargs):
-        veiculo = models.Veiculo.objects.get(id=pk)
+        id = int(pk)
+        veiculo = models.Veiculo.objects.get(id=id)
         form = self.form_class(request.POST, instance=veiculo)
 
         if form.is_valid():
@@ -300,52 +371,20 @@ class VeiculoUpdateView(View):
         messages.error(request, f"Erro ao atualizar veiculo: {veiculo.marca}/{veiculo.modelo}")
         return self.render_form(request, form)
 
-class VeiculoDeleteView(View):
-    form_class = forms.VeiculoModelForm
-    template_name = "excluir.html"
-
-    def render_form(self, request, form):
-        context = {'titulo': 'Veiculos','acao': 'Excluir','nav': nav,'form': form}
-        return render(request, self.template_name, context)
-
-    def post(self, request, pk, *args, **kwargs):
-        veiculo = models.Veiculo.objects.get(id=pk)
-        form = self.form_class(request.POST, instance=veiculo)
-        form.delete() # Exclui o veiculo do banco de dados
-        messages.success(request, 'Veiculo excluído com sucesso!') # Adiciona uma mensagem de sucesso para o usuário
-        return redirect("veiculos")
-
-        # messages.error(request, 'Erro ao excluir veiculo')
-        # return self.render_form(request, form)
-
-# def exVeiculo(request, pk):
-#     veiculo = Veiculo.objects.get(id=pk)
-#     #print(contato)
-#     if request.method == 'POST':
-#         form = VeiculoModelForm(request.POST)
-#         if form.is_valid():
-#             veiculo.delete()
-#             return redirect("veiculos")
-#     context = {
-#             "titulo":"veiculo",
-#             'descricao':'Confira os dados do veículo antes de confirmar a exclusão.',
-#             "registro": veiculo
-#     }
-#     return render(request, "excluir.html", context)
-
 # CRUD DE PEÇAS
 
-class PecasView(View):
-    template_name = "peca/lista.html"
+class PecasView(LoginRequiredMixin, View):
+    template_name = "pages/pecas.html"
     
     def get(self, request, *args, **kwargs):
         pecas = models.Peca.objects.all()
         context = {'titulo': 'Peças','dados': {'pecas':pecas,},'nav': nav}
         return render(request, self.template_name, context)
     
-class PecaCreateView(View):
+class PecaCreateView(LoginRequiredMixin,PermissionRequiredMixin, View):
     form_class = forms.PecaModelForm
     template_name = "peca/form.html"
+    permission_required = "app.add_peca"
     
     def render_form(self, request, form):
         context = {'titulo': 'Peças','acao':'Cadastrar','form': form, 'nav': nav}
@@ -366,7 +405,7 @@ class PecaCreateView(View):
         messages.error("Erro ao cadastrar a peça")
         return self.render_form(request, form)
 
-class PecaUpdateView(View):
+class PecaUpdateView(LoginRequiredMixin, View):
     form_class = forms.PecaModelForm
     template_name = "peca/form.html"
     
@@ -393,8 +432,7 @@ class PecaUpdateView(View):
     
 
 # CRUD DE ORÇAMENTOS
-
-class OrcamentoView(View):
+class OrcamentoView(LoginRequiredMixin, View):
     
     def get(self, request, *args, **kwargs):
         # all() : retorna uma instancia do banco de dados
@@ -406,52 +444,208 @@ class OrcamentoView(View):
             },
             'nav': nav,
         }
-        return render(request, "orcamento/lista.html", context)
+        return render(request, "pages/orcamentos.html", context)
 
-class OrcamentoCreateView(View):
+class OrcamentoCreateView(LoginRequiredMixin,PermissionRequiredMixin, View):
     form_class = forms.OrcamentoModelForm
     template_name = "orcamento/form.html"
+    permission_required = "app.add_orcamento"
     
-    def render_form(self, request, form):
-        context = {'titulo': 'Orçamentos','acao':'Cadastrar','form': form, 'nav': nav}
+    def render_form(self, request, form, formset):
+        context = {
+            'titulo': 'Orçamentos',
+            'acao':'Cadastrar',
+            'form': form,
+            'formset': formset, 
+            'nav': nav
+            }
         return render(request, self.template_name, context)
     
     def get(self, request):
         form = self.form_class()
-        return self.render_form(request, form)
+        formset = forms.OrcamentoPecaFormSet()
+        return self.render_form(request, form, formset)
     
     def post(self, request):
         form = self.form_class(request.POST)
+        formset = forms.OrcamentoPecaFormSet(request.POST)
         
-        if form.is_valid():
-            form.save()
-            messages.success("Orçamento cadastrado com sucesso")
+        if form.is_valid() and formset.is_valid():
+            orcamento = form.save()
+            formset.instance = orcamento
+            formset.save()
+            
+            messages.success(request,"Orçamento cadastrado com sucesso")
             return redirect("orcamentos")
 
         messages.error("Erro ao cadastrar a orçamento")
-        return self.render_form(request, form)
+        return self.render_form(request, form, formset)
 
-class OrcamentoUpdateView(View):
+class OrcamentoUpdateView(LoginRequiredMixin, View):
     form_class = forms.OrcamentoModelForm
     template_name = "orcamento/form.html"
     
-    def render_form(self, request, form):
-            context = {'titulo': 'Orçamentos','acao':'Editar','form': form, 'nav': nav}
+    def render_form(self, request, form, formset):
+            context = {
+                'titulo': 'Orçamentos',
+                'acao':'Atualizar',
+                'form': form,
+                'formset': formset, 
+                'nav': nav
+                }
             return render(request, self.template_name, context)
         
     def get(self, request, pk):
         orcamento = models.Orcamento.objects.get(id=pk)
         form = self.form_class(instance=orcamento)
-        return self.render_form(request, form)
+        formset = forms.OrcamentoPecaFormSet(instance=orcamento)
+        return self.render_form(request, form, formset)
     
     def post(self, request, pk):
         orcamento = models.Orcamento.objects.get(id=pk)
         form = self.form_class(request.POST, instance=orcamento)
+        formset = forms.OrcamentoPecaFormSet(request.POST,instance=orcamento)
         
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Orçamento editado com sucesso")
-            return redirect("pecas")
+        if form.is_valid() and formset.is_valid():
+            orcamento = form.save()
+            formset.instance = orcamento
+            formset.save()
+            
+            messages.success(request,"Orçamento atualizado com sucesso")
+            return redirect("orcamentos")
         
         messages.error(request, f"Erro ao editar orçamento")
-        return self.render_form(request, form)
+        return self.render_form(request, form, formset)
+
+
+class MecanicoExcluirView(View):
+    nome = "Mecânico"
+    redirect_url = "mecanicos"
+    template_name = "pages/excluir.html"
+
+    def get(self, request, pk, *args, **kwargs):
+        registro = models.Mecanico.objects.get(id=pk)
+
+        context = {
+            'titulo': self.nome,
+            'tabela': self.nome,
+            'descricao': 'Confira os dados do registro antes de confirmar a exclusão.',
+            'registro': registro,
+            'cancelar_url': self.redirect_url,
+            'nav': nav,
+        }
+        return render(request, self.template_name, context)
+
+    def post(self, request, pk, *args, **kwargs):
+        registro = models.Mecanico.objects.get(id=pk)
+
+        registro.delete()
+        messages.success(request, f"{self.nome} excluído(a) com sucesso!")
+
+        return redirect(self.redirect_url)
+
+
+class ClienteExcluirView(View):
+    nome = "Cliente"
+    redirect_url = "clientes"
+    template_name = "pages/excluir.html"
+    
+    def get(self, request, pk, *args, **kwargs):
+        registro = models.Cliente.objects.get(id=pk)
+
+        context = {
+            'titulo': self.nome,
+            'tabela': self.nome,
+            'descricao': 'Confira os dados do registro antes de confirmar a exclusão.',
+            'registro': registro,
+            'cancelar_url': self.redirect_url,
+            'nav': nav,
+        }
+        return render(request, self.template_name, context)
+    
+    def post(self, request, pk, *args, **kwargs):
+        registro = models.Cliente.objects.get(id=pk)
+
+        registro.delete()
+        messages.success(request, f"{self.nome} excluído(a) com sucesso!")
+
+        return redirect(self.redirect_url)
+
+class VeiculoExcluirView(View):
+    nome = "Veiculo"
+    redirect_url = "veiculos"
+    template_name = "pages/excluir.html"
+
+    def get(self, request, pk, *args, **kwargs):
+        registro = models.Orcamento.objects.get(id=pk)
+
+        context = {
+            'titulo': self.nome,
+            'tabela': self.nome,
+            'descricao': 'Confira os dados do registro antes de confirmar a exclusão.',
+            'registro': registro,
+            'cancelar_url': self.redirect_url,
+            'nav': nav,
+        }
+        return render(request, self.template_name, context)
+        
+    def post(self, request, pk, *args, **kwargs):
+        registro = models.Orcamento.objects.get(id=pk)
+
+        registro.delete()
+        messages.success(request, f"{self.nome} excluído(a) com sucesso!")
+
+        return redirect(self.redirect_url)
+
+class OrcamentoExcluirView(View):
+    nome = "Orçamento"
+    redirect_url = "orcamentos"
+    template_name = "pages/excluir.html"
+
+    def get(self, request, pk, *args, **kwargs):
+        registro = models.Orcamento.objects.get(id=pk)
+
+        context = {
+            'titulo': self.nome,
+            'tabela': self.nome,
+            'descricao': 'Confira os dados do registro antes de confirmar a exclusão.',
+            'registro': registro,
+            'cancelar_url': self.redirect_url,
+            'nav': nav,
+        }
+        return render(request, self.template_name, context)
+    
+    def post(self, request, pk, *args, **kwargs):
+        registro = models.Orcamento.objects.get(id=pk)
+
+        registro.delete()
+        messages.success(request, f"{self.nome} excluído(a) com sucesso!")
+
+        return redirect(self.redirect_url)
+
+
+class PecaExcluirView(View):
+    nome = "Peça"
+    redirect_url = "pecas"
+    template_name = "pages/excluir.html"
+
+    def get(self, request, pk, *args, **kwargs):
+            registro = models.Peca.objects.get(id=pk)
+    
+            context = {
+                'titulo': self.nome,
+                'tabela': self.nome,
+                'descricao': 'Confira os dados do registro antes de confirmar a exclusão.',
+                'registro': registro,
+                'cancelar_url': self.redirect_url,
+                'nav': nav,
+            }
+            return render(request, self.template_name, context)
+        
+    def post(self, request, pk, *args, **kwargs):
+        registro = models.Peca.objects.get(id=pk)
+
+        registro.delete()
+        messages.success(request, f"{self.nome} excluído(a) com sucesso!")
+
+        return redirect(self.redirect_url)
