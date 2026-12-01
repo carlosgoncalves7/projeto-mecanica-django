@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+
+    <link href="{% static 'css/output.css' %}" rel="stylesheet" />
+
+    <script type="text/javascript" src="scripts.js"></script>
+    <title>
+      {% block title %}
+        Oficina Mecânica
+      {% endblock %}
+    </title>
+  </head>
+  <body class="font-inter bg-[#F5F7FB] flex flex-col h-screen">
+    <header class="w-full h-[96px] flex justify-between items-center bg-white border-b border-[#E3E8F0] px-[64px]">
+      <div class="flex items-center gap-2">
+        <div class="wrench">
+          <img src="{% static 'assets/wrench.svg' %}" alt="logo-wrench" />
+        </div>
+        <div class="flex flex-col gap">
+          <p>Oficina</p>
+          <span>Gestão Inteligente</span>
+        </div>
+      </div>
+      <div class="flex">
+        <p class="text-[#69758C] text-[14px] font-medium text-left">Central de ajuda</p>
+      </div>
+    </header>
+
+    <main class="w-full flex-1 flex justify-center items-center self-stretch">
+      <section class="flex gap-16 max-m-[1120px] bg-white w-fit p-[48px] border border-[#E3E8F0] rounded-[16px]">
+        <div class="flex w-[444px] flex-col items-start gap-6">
+          <div>
+            <span class="uppercase text-[#1550E0] text-[12px] font-semibold text-left">Bem-vindo de volta</span>
+            <h1 class="text-[#142557] text-[32px] font-bold">Entre na sua oficina</h1>
+            <p class="text-[#69758C] text-[15px] font-normal">Acesse sua conta e tenha tudo sob controle.</p>
+          </div>
+          <form method="post" class="space-y-4 w-full">
+            {% if form.errors %}
+              <div class="bg-[#FFF4F4] border border-[#F3D5D5] text-[#962929] px-5 py-4 rounded mb-4 text-sm">Usuário ou senha inválidos. Tente novamente.</div>
+            {% endif %}
+            {% csrf_token %}
+            <div class="flex flex-col items-start gap-2 self-stretch w-full">
+              <label for="id_username" class="block text-[#142557] font-semibold text-[14px]">Usuário</label>
+              <input type="text" name="username" placeholder="seu usuario" id="id_username" required autofocus class="w-full h-[50px] items-center px-[16px] border border-[#D1D9E6] bg-white outline-none rounded-[8px] focus:outline-[#D1D9E6] focus:border-2" />
+            </div>
+            <div class="flex flex-col items-start gap-2 self-stretch w-full">
+              <label for="id_password" class="block text-[#142557] font-semibold text-[14px]">Senha</label>
+              <input type="password" name="password" id="id_password" placeholder="Digite sua senha" required class="w-full h-[50px] items-center px-[16px] border border-[#D1D9E6] bg-white rounded-[8px] focus:border-[#D1D9E6] focus:border-2 outline-none" />
+            </div>
+            <!-- Mantém o redirecionamento caso o usuário tenha tentado acessar uma URL protegida -->
+            <input type="hidden" name="next" value="{{ next }}" />
+            <div class="flex flex-col items-start gap-5">
+              <button type="submit" class="w-full h-[50px] flex justify-center items-center gap-2 bg-[#1550E0] hover:bg-blue-800 cursor-pointer text-white font-semibold text-[16px] py-2 px-4 rounded-[8px] transition">Entrar</button>
+
+              <p class="w-full text-[#69758C] text-[12px] text-center">Primeiro acesso? Fale com o administrador da sua oficina.</p>
+            </div>
+          </form>
+        </div>
+        <div class="bg-[#EEF6FF] rounded-[12px] px-[24px] pb-[24px] pt-[16px] ">
+          <img class="h-[282px]" src="{% static 'assets/oficina-organizada.png'%}" alt="">
+          <div>
+            <p class="text-center text-[#142557] text-[20px] font-semibold">Sua oficina, em dia.</p>
+            <p class="flex flex-col text-[14px] text-[#69758C] text-center">
+              <span>Mais organização para você.</span>
+              <span>Mais cuidado com cada cliente.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="flex pt-0 px-[160px] pb-[36px] flex-col items-center h-fit">
+      <div class="apoio"></div>
+      <div class="informacao-sistema">
+        <span>Oficina · Gestão inteligente</span>
+        <span>Seu trabalho em boas mãos.</span>
+      </div>
+    </footer>
+  </body>
+</html>

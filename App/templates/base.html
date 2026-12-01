@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+
+    <link href="{% static 'css/output.css' %}" rel="stylesheet">
+    <title>
+      {% block title %} 
+        Dashboard - Oficina Mecânica
+      {% endblock %}
+    </title>
+  </head>
+  <body class="font-inter flex flex-col h-screen w-full bg-[#f5f7fb] overflow-hidden">
+    <div class="flex flex-row">
+      {% include 'components/_navbar.html' %}
+      <main class="flex flex-col gap-6 px-8 py-8 w-full h-screen">
+        {% comment %}Área de conteúdo dinâmico{% endcomment %}
+        {% block content %}
+
+        {% endblock %}
+      </main>
+    </div>
+    
+    {% block scripts %}{% endblock %}
+    <script type="module" src="{% static 'js/main.js' %}"></script>
+  </body>
+</html>
