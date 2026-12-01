@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+  Excluir - Oficina Mecânica
+{% endblock %}
+{% block content %}
+  {% load static %}
+
+  
+
+  <section class="w-full flex flex-col items-start gap-[32px] px-[320px] pt-[48px] pb-[64px]">
+    <div class="cabecalho-pagina">
+    <div class="titulo-acao">
+      <div class="introducao">
+        <h1 class="text-[#142557] text-[32px] font-bold">Excluir {{ tabela|lower }}</h1>
+        <p class="text-[#526176] text-[18px]">{{ descricao }}</p>
+      </div>
+    </div>
+  </div>
+    <form class="flex flex-col w-full ] bg-white border border-[#DFE5EE] p-[32px] gap-7 self-stretch" method="POST">
+      {% csrf_token %}
+      <div class="confirmacao-exclusao">
+        <div class="pergunta-confirmacao">
+          <div class="flex flex-col gap-1">
+            <p class="text-[#18243D] text-[24px] font-semibold">Deseja excluir este(a) {{ tabela|lower }}?</p>
+            <span>Você está prestes a excluir o cadastro abaixo.</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="flex bg-[#FFF4F4] border border-[#F3D5D5] p-[20px] gap-3">
+          <img class="w-[30px]" src="{% static 'assets/triangle-alert.svg' %}" alt="" />
+
+          <div class="aviso">
+            <p class="text-[#962929] text-[18px] font-semibold">A exclusão é permanente</p>
+            <span class="text-[#962929] text-[14px]">O cadastro de {{ registro }} será removido. Esta ação não pode ser desfeita.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full flex items-center gap-3 justify-end py-[24px] px-[32px]">
+          <a class="flex items-center justify-center px-[20px] h-[48px] rounded-[8px]  bg-white border border-[#CCD5E1]" href="{% url cancelar_url %}">
+            <span class="text-[#18243D] font-semibold text-[16px]">Cancelar</span></a>
+          <button type="submit" class="flex items-center justify-center gap-2 px-[20px] h-[48px] rounded-[8px] bg-[#C83232] border border-[#C83232]">
+            <img src="{% static 'assets/check.svg' %}" alt="icone check" />
+            <span class="text-white font-semibold text-[16px]">Excluir {{ tabela|lower }}</span>
+          </button>
+      </div>
+    </form>
+
+    {% comment %} <div class="informacao-cadastro">
+      {% if messages %}
+        {% for message in messages %}
+          <p>{{ message }}</p>
+        {% endfor %}
+      {% endif %}
+    </div> {% endcomment %}
+  </section>
+{% endblock %}
