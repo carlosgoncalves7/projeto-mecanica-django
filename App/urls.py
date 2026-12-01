@@ -1,31 +1,31 @@
 from django.urls import path
-from .views import ExcluirRegistro,Erro, index,Dash, Clientes, cadClientes, altCliente,exCliente,Mecanicos,exMecanico, Veiculos, altVeiculo,cadVeiculo,exVeiculo,Pecas, Orcamentos,exOrcamento, cadPeca, altPeca, exPeca
+from . import views
 
 urlpatterns = [
-    path('', index, name="index"),
-    path('dashboard',Dash,name="dashboard"),
-    path('excluir-registro/<str:tabela>/<int:pk>',ExcluirRegistro,name="excluir-registro"),
-    path('error', Erro, name="error"),
+    path('', views.IndexView.as_view(), name="index"),
+    # URL para APIs
+    path("api/veiculos/", views.filtros_veiculo, name="buscar_veiculo"),
+    path('dashboard',views.Dash.as_view(),name="dashboard"),
     #  URL de clientes
-    path('clientes',Clientes,name="clientes"),
-    path('cadClientes', cadClientes, name="cadClientes"),
-    path('altCliente/<int:pk>', altCliente, name="altCliente"),
-    path('excluir-cliente/<int:pk>', exCliente, name="excluir-cliente"),
+    path('clientes',views.ClienteView.as_view(),name="clientes"),
+    path('clientes/cadastrar', views.ClienteCreateView.as_view(), name="cadastrar_cliente"),
+    path('clientes/<int:pk>/editar', views.ClienteUpdateView.as_view(), name="editar_cliente"),
     # URL de mecanicos
-    path('mecanicos',Mecanicos,name="mecanicos"),
-    path('cadMecanico', cadClientes, name="cadMecanico"),
-    path('excluir-mecanico/<int:pk>', exMecanico, name='excluir-mecanico'),
+    path('mecanicos/',views.MecanicosView.as_view(),name="mecanicos"),
+    path('mecanicos/cadastrar',views.MecanicosCreateView.as_view(), name="cadastrar_mecanico"),
+    path('mecanicos/<int:pk>/editar', views.MecanicoUpdateView.as_view(), name='editar_mecanico'),
     # URL de veiculos
-    path('veiculos',Veiculos,name="veiculos"),
-    path('cadVeiculos', cadVeiculo, name="cadVeiculos"),
-    path('altVeiculo/<int:pk>', altVeiculo, name="altVeiculo"),
-    path('excluir-veiculo/<int:pk>', exVeiculo, name="excluir-veiculo"),
+    # as_view() : consegue saber que tipo de método chamar da classe com base no tipo da requisição vindo do front-end
+    path('veiculos/', views.VeiculoView.as_view(), name='veiculos'),
+    path('cadastrar/veiculo', views.VeiculoCreateView.as_view(), name="cadastrar_veiculo"),
+    path('veiculos/<str:pk>/editar', views.VeiculoUpdateView.as_view(), name="editar_veiculo"),
     # URL de peças
-    path('pecas',Pecas,name="pecas"),
-    path('cadPeca', cadPeca, name="cadPeca"),
-    path('altPeca/<int:pk>', altPeca, name="altPeca"),
-    path('excluir-peca/<int:pk>', exPeca, name="excluir-peca"),
+    path('pecas',views.PecasView.as_view(),name="pecas"),
+    path('pecas/cadastrar',views.PecaCreateView.as_view(), name="cadastrar_peca"),
+    path('pecas/<int:pk>/editar',views.PecaUpdateView.as_view(), name="editar_peca"),
+
     # URL de orçamentos
-    path('orcamentos',Orcamentos,name="orcamentos"),
-    path('excluir-orcamento/<int:pk>', exOrcamento, name="excluir-orcamento"),
+    path('orcamentos',views.OrcamentoView.as_view(),name="orcamentos"),
+    path('orcamentos/cadastrar',views.OrcamentoView.as_view(),name="cadastrar_orcamento"),
+    path('orcamentos/<int:pk>/editar', views.OrcamentoUpdateView.as_view(),name="editar_orcamento"),
 ]
